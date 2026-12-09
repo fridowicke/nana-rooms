@@ -87,6 +87,7 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
     return {
       index, key, src: img.src, thumbSrc: img.thumbSrc,
       color, isShot, caption: t.caption ?? '', date: t.date ?? null,
+      who: [t.country, t.age].filter(Boolean).join(', '),
       tags: objects, tagSet: new Set(objects),
       x: 0, y: 0, vx: 0, vy: 0, fixed: false,
     }
@@ -220,7 +221,7 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
             <button type="button" onClick={() => setSelected(null)} aria-label="close" style={{ position: 'absolute', right: '10px', top: '8px', border: 0, background: 'none', fontSize: '20px', cursor: 'pointer', lineHeight: 1 }}>×</button>
             <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>
               <span style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '50%', background: COLOR_HEX[sel.color], marginRight: '6px', verticalAlign: '-1px' }} />
-              room {sel.index + 1} · {CAT_LABEL[sel.color]} · {sel.date ?? 'date unknown'}
+              room {sel.index + 1}{sel.who && ` · ${sel.who}`} · {CAT_LABEL[sel.color]} · {sel.date ?? 'date unknown'}
             </div>
             <a href={sel.src} target="_blank" rel="noreferrer"><img src={sel.src} alt="" style={{ width: '100%', height: isMobileLayout ? '150px' : 'auto', maxHeight: isMobileLayout ? '150px' : '48vh', objectFit: 'contain', background: '#f4f4f4', display: 'block', borderRadius: '8px', marginBottom: '10px' }} /></a>
             <p style={{ margin: '0 0 10px', fontSize: '12px', fontWeight: 300, lineHeight: 1.4 }}>{sel.caption || sel.tags.join(', ')}</p>
