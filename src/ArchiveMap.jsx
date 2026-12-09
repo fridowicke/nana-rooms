@@ -9,7 +9,7 @@ const COLOR_HEX = {
   screenshot: '#39ff14',
 }
 const CAT_LABEL = { pink: 'pink / girly', toys: 'toys & makeup', cluttered: 'super cluttered', tidy: 'not so messy', screenshot: 'screen time' }
-const COLOR_ORDER = Object.keys(COLOR_HEX)
+const COLOR_ORDER = Object.keys(COLOR_HEX).filter((c) => c !== 'screenshot')
 const SCREENSHOT_TAG = 'screen time screenshot'
 const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 const NODE_R = 16
@@ -78,20 +78,33 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
   const [query, setQuery] = useState('')
   const [panelOpen, setPanelOpen] = useState(!isMobileLayout)
 
-  const nodes = useMemo(() => images.map((img, index) => {
-    const key = `${img.page}/${img.filename}`
-    const t = tags?.[key] ?? {}
-    const objects = Array.isArray(t.objects) ? t.objects : []
-    const isShot = objects.includes(SCREENSHOT_TAG) || t.cat === 'screenshot'
-    const color = isShot ? 'screenshot' : (COLOR_HEX[t.cat] ? t.cat : 'cluttered')
-    return {
-      index, key, src: img.src, thumbSrc: img.thumbSrc,
-      color, isShot, caption: t.caption ?? '', date: t.date ?? null,
-      who: [t.country, t.age].filter(Boolean).join(', '),
-      tags: objects, tagSet: new Set(objects),
-      x: 0, y: 0, vx: 0, vy: 0, fixed: false,
-    }
-  }), [images, tags])
+  // one node per girl, holding all the photos of her room (screen-time screenshots are not shown)
+  const nodes = useMemo(() => {
+    const byGirl = new Map()
+    images.forEach((img) => {
+      const t = tags?.[`${img.page}/${img.filename}`] ?? {}
+      const objects = Array.isArray(t.objects) ? t.objects : []
+      if (t.girl == null || objects.includes(SCREENSHOT_TAG) || t.cat === 'screenshot') return
+      if (!byGirl.has(t.girl)) byGirl.set(t.girl, [])
+      byGirl.get(t.girl).push({ src: img.src, thumbSrc: img.thumbSrc, caption: t.caption ?? '', date: t.date ?? null, cat: t.cat, objects, t })
+    })
+    return [...byGirl.values()].map((photos, index) => {
+      const t = photos[0].t
+      const objects = [...new Set(photos.flatMap((p) => p.objects))]
+      const cats = new Map()
+      photos.forEach((p) => { if (COLOR_HEX[p.cat]) cats.set(p.cat, (cats.get(p.cat) ?? 0) + 1) })
+      const color = [...cats.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'cluttered'
+      return {
+        index, photos, src: photos[0].src, thumbSrc: photos[0].thumbSrc, name: t.name,
+        color, isShot: false, caption: photos.map((p) => p.caption).join(', '),
+        who: [t.country, t.age].filter(Boolean).join(', '),
+        tags: objects, tagSet: new Set(objects),
+        x: 0, y: 0, vx: 0, vy: 0, fixed: false,
+      }
+    })
+  }, [images, tags])
+  const [photoAt, setPhotoAt] = useState(0)
+  useEffect(() => setPhotoAt(0), [selected])
 
   const links = useMemo(() => buildLinks(nodes), [nodes])
   const neighbors = useMemo(() => {
@@ -113,7 +126,7 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
   const visibleList = useMemo(() => nodes.filter((n) => {
     if (!activeColors.has(n.color)) return false
     if (activeTags.size > 0) for (const t of activeTags) if (!n.tagSet.has(t)) return false
-    if (q && !(n.caption.toLowerCase().includes(q) || n.tags.some((t) => t.includes(q)) || CAT_LABEL[n.color].includes(q))) return false
+    if (q && !(n.caption.toLowerCase().includes(q) || n.name.toLowerCase().includes(q) || n.tags.some((t) => t.includes(q)) || CAT_LABEL[n.color].includes(q))) return false
     return true
   }).map((n) => n.index), [nodes, activeColors, activeTags, q])
   const visible = useMemo(() => new Set(visibleList), [visibleList])
@@ -210,7 +223,7 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
         {hov && !sel && !isMobileLayout && (
           <div style={{ position: 'absolute', left: '12px', bottom: '12px', width: '200px', background: '#fff', border: '1px solid #111', padding: '6px', zIndex: 8, pointerEvents: 'none' }}>
             <img src={hov.src} alt="" style={{ width: '100%', height: '150px', objectFit: 'cover', display: 'block' }} />
-            <div style={{ fontSize: '11px', fontWeight: 300, marginTop: '5px', lineHeight: 1.3 }}>room {hov.index + 1} · {hov.date ?? 'date unknown'}</div>
+            <div style={{ fontSize: '11px', fontWeight: 300, marginTop: '5px', lineHeight: 1.3 }}>{hov.name}{hov.who && ` · ${hov.who}`}</div>
             <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>click to open</div>
           </div>
         )}
@@ -221,10 +234,19 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
             <button type="button" onClick={() => setSelected(null)} aria-label="close" style={{ position: 'absolute', right: '10px', top: '8px', border: 0, background: 'none', fontSize: '20px', cursor: 'pointer', lineHeight: 1 }}>×</button>
             <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>
               <span style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '50%', background: COLOR_HEX[sel.color], marginRight: '6px', verticalAlign: '-1px' }} />
-              room {sel.index + 1}{sel.who && ` · ${sel.who}`} · {CAT_LABEL[sel.color]} · {sel.date ?? 'date unknown'}
+              {sel.name}{sel.who && ` · ${sel.who}`} · {CAT_LABEL[sel.color]} · {sel.photos[photoAt]?.date ?? 'date unknown'}
             </div>
-            <a href={sel.src} target="_blank" rel="noreferrer"><img src={sel.src} alt="" style={{ width: '100%', height: isMobileLayout ? '150px' : 'auto', maxHeight: isMobileLayout ? '150px' : '48vh', objectFit: 'contain', background: '#f4f4f4', display: 'block', borderRadius: '8px', marginBottom: '10px' }} /></a>
-            <p style={{ margin: '0 0 10px', fontSize: '12px', fontWeight: 300, lineHeight: 1.4 }}>{sel.caption || sel.tags.join(', ')}</p>
+            <div style={{ position: 'relative' }}>
+            <a href={sel.photos[photoAt].src} target="_blank" rel="noreferrer"><img src={sel.photos[photoAt].src} alt="" style={{ width: '100%', height: isMobileLayout ? '150px' : 'auto', maxHeight: isMobileLayout ? '150px' : '48vh', objectFit: 'contain', background: '#f4f4f4', display: 'block', borderRadius: '8px', marginBottom: '10px' }} /></a>
+            {sel.photos.length > 1 && (
+              <div style={{ position: 'absolute', left: 0, right: 0, bottom: '18px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px' }}>
+                {navBtn('←', () => setPhotoAt((photoAt - 1 + sel.photos.length) % sel.photos.length), false)}
+                <span style={{ background: 'rgba(255,255,255,0.9)', borderRadius: '3px', padding: '2px 6px', fontSize: '11px', fontWeight: 300 }}>{photoAt + 1} / {sel.photos.length}</span>
+                {navBtn('→', () => setPhotoAt((photoAt + 1) % sel.photos.length), false)}
+              </div>
+            )}
+            </div>
+            <p style={{ margin: '0 0 10px', fontSize: '12px', fontWeight: 300, lineHeight: 1.4 }}>{sel.photos[photoAt].caption || sel.tags.join(', ')}</p>
             <div style={{ marginBottom: '10px' }}>
               {chip(CAT_LABEL[sel.color], activeColors.size === 1 && activeColors.has(sel.color), () => toggleColor(sel.color), COLOR_HEX[sel.color])}
               {sel.tags.map((t) => chip(t, activeTags.has(t), () => toggleTag(t)))}
@@ -234,7 +256,8 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
                 <div style={{ marginBottom: '6px' }}>rooms with the most objects in common</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
                   {[...neighbors.get(sel.index)].map((ni) => (
-                    <button key={ni} type="button" onClick={() => focusNode(ni)} title={`room ${ni + 1} · both have: ${sharedTags(sel.index, ni).join(', ') || 'similar mood'}`} style={{ border: '1px solid #eee', background: 'none', padding: 0, cursor: 'pointer', lineHeight: 0, borderRadius: '4px', overflow: 'hidden' }}>
+                    <button key={ni} type="button" onClick={() => focusNode(ni)} title={`${nodes[ni].name} · both have:
+ ${sharedTags(sel.index, ni).join(', ') || 'similar mood'}`} style={{ border: '1px solid #eee', background: 'none', padding: 0, cursor: 'pointer', lineHeight: 0, borderRadius: '4px', overflow: 'hidden' }}>
                       <img src={nodes[ni].thumbSrc} alt="" style={{ width: '52px', height: '52px', objectFit: 'cover', display: 'block' }} />
                     </button>
                   ))}
