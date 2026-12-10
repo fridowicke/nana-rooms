@@ -221,6 +221,16 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
         drawNode={drawNode} hitNode={hitNode} extent={extent} scatter={scatter} physics={PHYSICS} padding={padding}
       >
 
+        {/* the grey dots are the girls hidden by a filter: say which one, and how to get them all back */}
+        {anyFilter && visibleList.length > 0 && (
+          <div style={{ position: 'absolute', left: '12px', top: '12px', right: '140px', zIndex: 8, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 300 }}>
+            <span style={{ background: 'rgba(255,255,255,0.92)', padding: '3px 6px', borderRadius: '3px' }}>
+              {visibleList.length} of {nodes.length} · {[...(activeColors.size !== COLOR_ORDER.length ? [...activeColors].map((c) => CAT_LABEL[c]) : []), ...activeTags, ...(q ? [`“${query.trim()}”`] : [])].join(' + ')}
+            </span>
+            {navBtn('show all', reset, false)}
+          </div>
+        )}
+
         {/* hover tooltip: small, near cursor-free corner so it never covers neighbours */}
         {hov && !sel && !isMobileLayout && (
           <div style={{ position: 'absolute', left: '12px', bottom: '12px', width: '200px', background: '#fff', border: '1px solid #111', padding: '6px', zIndex: 8, pointerEvents: 'none' }}>
