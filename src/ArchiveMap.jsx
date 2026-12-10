@@ -186,7 +186,9 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
   const cardW = isMobileLayout ? 'calc(100% - 18px)' : '320px'
 
   return (
-    <div className="archive-map" style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#fff', fontFamily: FONT, display: 'flex', flexDirection: isMobileLayout ? 'column' : 'row' }}>
+    <div className="archive-map" onContextMenu={(e) => { if (e.target.closest('section, img')) e.preventDefault() }} onDragStart={(e) => e.preventDefault()} style={{ position: 'relative', width: '100%', height: '100%', overflow: 'hidden', background: '#fff', fontFamily: FONT, display: 'flex', flexDirection: isMobileLayout ? 'column' : 'row' }}>
+      {/* the girls' photos cannot be saved with a long press, right click or drag (screenshots stay possible) */}
+      <style>{'.archive-map img { pointer-events: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }'}</style>
       {/* Left panel */}
       <div style={{ flex: isMobileLayout ? '0 0 auto' : '0 0 220px', width: isMobileLayout ? '100%' : '220px', borderRight: isMobileLayout ? 'none' : '1px solid #eee', borderBottom: isMobileLayout ? '1px solid #eee' : 'none', padding: '14px 14px 10px', boxSizing: 'border-box', overflowY: 'auto', maxHeight: isMobileLayout ? (panelOpen ? '45%' : '44px') : '100%', transition: 'max-height 200ms', fontSize: '12px', fontWeight: 300, lineHeight: 1.4 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '10px' }}>
@@ -237,7 +239,7 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
               {sel.name}{sel.who && ` · ${sel.who}`} · {CAT_LABEL[sel.color]} · {sel.photos[photoAt]?.date ?? 'date unknown'}
             </div>
             <div style={{ position: 'relative' }}>
-            <a href={sel.photos[photoAt].src} target="_blank" rel="noreferrer"><img src={sel.photos[photoAt].src} alt="" style={{ width: '100%', height: isMobileLayout ? '150px' : 'auto', maxHeight: isMobileLayout ? '150px' : '48vh', objectFit: 'contain', background: '#f4f4f4', display: 'block', borderRadius: '8px', marginBottom: '10px' }} /></a>
+            <img src={sel.photos[photoAt].src} alt="" style={{ width: '100%', height: isMobileLayout ? '150px' : 'auto', maxHeight: isMobileLayout ? '150px' : '48vh', objectFit: 'contain', background: '#f4f4f4', display: 'block', borderRadius: '8px', marginBottom: '10px' }} />
             {sel.photos.length > 1 && (
               <div style={{ position: 'absolute', left: 0, right: 0, bottom: '18px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px' }}>
                 {navBtn('←', () => setPhotoAt((photoAt - 1 + sel.photos.length) % sel.photos.length), false)}
