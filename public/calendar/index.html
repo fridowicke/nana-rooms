@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Календарь медиа-арта 2027</title>
+<meta name="description" content="Медиа-арт, кино и открытые заявки: Япония и мир, 2027.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;700&family=Unbounded:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ff9fce,#2a0b1e);--paper:light-dark(#fff,#3a142b);--ink:light-dark(#26071a,#ffe3f1);--soft:light-dark(#6b3653,#dba4c2);--blue:light-dark(#1b34f5,#9fb0ff);--onblue:light-dark(#fff,#14071a);--line:light-dark(#f3bfd9,#5b2745);--hot:light-dark(#d1005f,#ff6fb3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"Golos Text",sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:17px;font-family:inherit;font-weight:700;line-height:1.3}
+p{margin:0}a{color:var(--blue);overflow-wrap:anywhere}
+.w{max-width:1240px;margin:auto;padding:28px max(16px,4vw)}
+button,input,select,summary{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:8px 24px;margin-bottom:20px}
+#year{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+#year a{background:var(--paper);color:var(--ink);text-decoration:none;border-radius:14px;padding:10px}
+#year b{display:flex;justify-content:space-between;margin-bottom:4px}#year b span{color:var(--soft);font-weight:400;font-size:14px}
+.g{display:grid;grid-template-columns:repeat(7,1fr);font-size:13px;line-height:21px;text-align:center}
+.g i{font-style:normal;border-radius:50%}.g .d{background:var(--blue);color:var(--onblue);font-weight:700}.g .v{background:light-dark(#ff9fce,#a3246b);font-weight:700}.g .t{outline:2px solid var(--ink);outline-offset:-2px}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px}.key i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+</style>
+<header class="w"><div class="top"><h1>Календарь медиа-арта 2027</h1><p id="upd"></p></div>
+<nav id="year" aria-label="Месяцы"></nav>
+<p class="key"><span><i style="background:var(--blue)"></i>дедлайн</span><span><i style="background:light-dark(#ff9fce,#a3246b);border:2px solid var(--ink)"></i>начало события (в сетке розовый день)</span><span>Нажми на месяц, чтобы открыть список</span></p></header>
+
+<style>
+.now{background:var(--blue);color:var(--onblue)}.now ol{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px 24px}
+.now strong{display:block;font:700 30px/1.1 Unbounded,sans-serif;margin-bottom:6px}.now a{color:inherit}
+</style>
+<section class="now"><div class="w"><h2>Что горит сейчас</h2><ol id="next"></ol><h2 style="margin-top:36px">Куда сходить</h2><ol id="soon"></ol></div></section>
+
+<style>
+.live{background:var(--paper)}.live ul{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px 24px}.live b{display:block;color:var(--hot)}.live a{color:var(--ink)}
+</style>
+<section class="live"><div class="w"><h2>Сейчас идёт в Японии</h2><p style="margin-top:8px">Сверху то, что закроется раньше.</p><ul id="live"></ul></div></section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.tools button,.tools input{min-height:44px;border-radius:22px;border:2px solid var(--ink);background:transparent;padding:0 16px}.tools input{font-size:16px;flex:1 1 200px;background:var(--paper)}
+.tools button{cursor:pointer}.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mon{padding-top:34px}.mon h2{margin-bottom:14px}
+.it{background:var(--paper);border-radius:14px;padding:14px 16px;margin-bottom:8px;display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:4px 16px}
+.it .when{font-weight:700}.it .when small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+.it.dl .when{color:var(--blue)}.it.me .when{color:var(--hot)}
+.meta{color:var(--soft);font-size:14px}.it ul{margin:6px 0;padding-left:20px}.it summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--blue);font-weight:600}
+.it label{display:flex;gap:8px;align-items:start;min-height:44px;cursor:pointer;font-size:14px}.it input{width:24px;height:24px;margin:0;accent-color:var(--blue)}
+.it.ok h3{text-decoration:line-through}.it.ok{opacity:.65}.it.past{opacity:.65}
+.u{display:block;margin-top:6px;font-size:14px}
+@media(max-width:620px){.it{grid-template-columns:minmax(0,1fr) auto}.it .body{grid-column:1/-1;grid-row:2}}
+</style>
+<main class="w"><div class="tools" id="tools"><input id="q" type="search" placeholder="Найти: Берлин, фильм, TOKAS" aria-label="Поиск"></div><p class="meta" id="count" aria-live="polite"></p><div id="list"></div></main>
+
+<style>
+.watch{background:var(--paper)}.watch .cols{columns:3 300px;column-gap:32px;margin-top:20px}.watch section{break-inside:avoid;margin-bottom:24px}.watch ul{margin:6px 0 0;padding-left:18px}.watch h3{color:var(--hot)}
+</style>
+<section class="watch"><div class="w"><h2>Что изменилось</h2><ul id="log"></ul></div></section>
+
+<!-- Поля: id; d начало; e конец; h время по Токио; m месяц без точной даты; s когда начать; k: dl дедлайн, ev событие, me своё, st шаг; r: JP EU US UA ON; b: art film both; c: o организатор, s другой сайт, b бриф, t Tokyo Art Beat, e ожидается; f: ex выставка, open открытие, talk разговор, ws воркшоп, fair ярмарка; t; n; p; u. Одна запись в строке. -->
+
+<script>(async()=>{
+// Адрес данных. Можно заменить на полный адрес events.json в другом месте.
+const SOURCE='events.json';
+const $=i=>document.getElementById(i);let D;
+try{const a=await fetch(SOURCE+'?v='+Date.now());if(!a.ok)throw 0;D=await a.json()}catch(e){$('next').innerHTML='<li>Не удалось загрузить события. Обнови страницу.</li>';return}
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const M=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'],G=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],W=['вс','пн','вт','ср','чт','пт','сб'];
+const P=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},F=s=>{const d=P(s);return d.getDate()+' '+G[d.getMonth()]},N=new Date(),T=new Date(N.getFullYear(),N.getMonth(),N.getDate()),days=s=>Math.round((P(s)-T)/864e5);
+const R={JP:'Япония',EU:'Европа',US:'США',UA:'Украина',ON:'Онлайн и мир'},B={art:'искусство',film:'кино',both:'искусство и кино'},K={dl:'дедлайн',ev:'событие',me:'твоё',st:'шаг'},S={ex:'выставка',open:'открытие',talk:'разговор',ws:'воркшоп',fair:'ярмарка'},C={o:'по сайту организатора',s:'с другого сайта',b:'проверяется',e:'ожидается, точной даты нет',t:'по Tokyo Art Beat'};
+const mk=x=>{const k=(x.d||x.m).slice(0,7);return k<'2026-12'?'2026-12':k},months=['2026-12',...M.map((_,i)=>'2027-'+String(i+1).padStart(2,'0'))];
+let done={},f='all';try{done=JSON.parse(localStorage.nana27||'{}')}catch(e){}
+$('upd').textContent='Обновлено '+F(D.updated);
+$('year').innerHTML=months.map(k=>{const[y,m]=k.split('-').map(Number),L=D.events.filter(x=>mk(x)==k),n=new Date(y,m,0).getDate(),o=(new Date(y,m-1,1).getDay()+6)%7;let h='<i></i>'.repeat(o);for(let i=1;i<=n;i++){const s=k+'-'+String(i).padStart(2,'0'),a=L.filter(x=>x.d==s),c=a.some(x=>x.k=='dl')?'d':a.length?'v':'';h+=`<i class="${c}${P(s)-T==0?' t':''}">${i}</i>`}
+return`<a href="#m-${k}"><b>${M[m-1]}${y==2026?' 2026':''}<span>${L.length}</span></b><div class="g" aria-hidden="true">${h}</div></a>`}).join('');
+function next(){const L=D.events.filter(x=>x.k=='dl'&&x.d&&days(x.d)>=0&&!done[x.id]).sort((a,b)=>a.d<b.d?-1:1).slice(0,6);$('next').innerHTML=L.map(x=>{const n=days(x.d),w=n==0?'Сегодня':n==1?'Завтра':F(x.d);return`<li><strong>${w}${n<2&&x.h?", "+E(x.h):""}</strong><a href="#e-${x.id}">${E(x.t)}</a></li>`}).join('')||'<li>Горящих дедлайнов нет.</li>'}
+const visits=D.events.filter(x=>x.r=='JP'&&x.e&&x.k=='ev'&&days(x.d)<=0&&days(x.e)>=0).sort((a,b)=>a.e<b.e?-1:1);$('live').innerHTML=visits.map(x=>`<li><b>до ${F(x.e)}</b><a href="#e-${x.id}">${E(x.t)}</a></li>`).join('');
+const soon=D.events.filter(x=>x.r=='JP'&&['open','talk','ws'].includes(x.f)&&!x.e&&days(x.d)>=0).sort((a,b)=>a.d<b.d?-1:1).slice(0,6);$('soon').innerHTML=soon.map(x=>`<li><strong>${F(x.d)}${x.h?', '+E(x.h):''}</strong><a href="#e-${x.id}">${E(x.t)}</a></li>`).join('');
+const item=x=>{const past=(x.e||x.d)&&days(x.e||x.d)<0,when=x.d?F(x.d)+(x.e?'<br>– '+F(x.e):''):x.m?'В этом месяце':'Дата неизвестна',sub=x.d&&!x.e?W[P(x.d).getDay()]+(x.h?', '+x.h:''):'';
+return`<article id="e-${x.id}" class="it ${x.k} ${done[x.id]?'ok':''} ${past?'past':''}"><div class="when">${when}<small>${sub}</small></div><div class="body"><h3>${E(x.t)}</h3><p>${E(x.n)}</p><p class="meta">${S[x.f]||K[x.k]}, ${R[x.r]}, ${B[x.b]}. ${x.k=='st'?'':'Дата: '+C[x.c]+'.'}${x.s?' Начать '+F(x.s)+'.':''}</p>${x.p?`<details${x.s&&days(x.s)<=0&&!past?' open':''}><summary>Что подготовить</summary><ul>${x.p.map(a=>'<li>'+E(a)+'</li>').join('')}</ul></details>`:''}${x.u&&/^https:/.test(x.u)?`<a class="u" href="${E(x.u)}" target="_blank" rel="noopener">${E(x.u)}</a>`:''}</div><label><input type="checkbox" id="c-${x.id}" data-i="${x.id}" ${done[x.id]?'checked':''}>готово</label></article>`};
+const FL=[['all','Всё',()=>1],['dl','Дедлайны',x=>x.k=='dl'],['vis','Открытия и разговоры',x=>x.f=='open'||x.f=='talk'],['ws','Воркшопы',x=>x.f=='ws'],['film','Кино',x=>x.b!='art'],['JP','Япония',x=>x.r=='JP'],['EU','Европа',x=>x.r=='EU'],['US','США',x=>x.r=='US'],['UA','Украина',x=>x.r=='UA']];
+$('q').insertAdjacentHTML('beforebegin',FL.map(a=>`<button type="button" id="f-${a[0]}" data-f="${a[0]}" aria-pressed="${a[0]==f}">${a[1]}</button>`).join(''));
+function draw(){const q=$('q').value.trim().toLowerCase(),t=FL.find(a=>a[0]==f)[2],ok=x=>t(x)&&(!q||JSON.stringify(x).toLowerCase().includes(q)||R[x.r].toLowerCase().includes(q));let n=0;
+const sec=(id,h,L)=>{n+=L.length;return L.length||f=='all'&&!q?`<section class="mon" id="${id}"><h2>${h}</h2>${L.map(item).join('')}</section>`:''};
+$('list').innerHTML=months.map(k=>sec('m-'+k,M[+k.slice(5)-1]+' '+k.slice(0,4),D.events.filter(x=>mk(x)==k&&ok(x)).sort((a,b)=>(a.d||'9')<(b.d||'9')?-1:(a.d||'9')>(b.d||'9')?1:0))).join('');
+$('count').textContent=n?'Записей: '+n+'. Отметки «готово» хранятся только в этом браузере.':'Ничего не нашлось. Попробуй другое слово.'}
+$('tools').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f=b.dataset.f;document.querySelectorAll('#tools button').forEach(x=>x.setAttribute('aria-pressed',x==b));draw()});
+$('q').addEventListener('input',draw);
+$('list').addEventListener('change',e=>{const i=e.target.dataset.i;if(!i)return;done[i]=e.target.checked?1:0;try{localStorage.nana27=JSON.stringify(done)}catch(e){}e.target.closest('.it').classList.toggle('ok',e.target.checked);next()});
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(a&&!document.querySelector(a.getAttribute('href'))){f='all';$('q').value='';document.querySelectorAll('#tools button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f=='all'));draw()}});
+$('log').innerHTML=D.log.map(a=>`<li>${F(a.d)}: ${E(a.t)}</li>`).join('');
+next();draw();if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView();
+})()</script></body></html>

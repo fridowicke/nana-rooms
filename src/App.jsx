@@ -7015,6 +7015,13 @@ export default function App() {
         overflow: 'hidden',
       }}
     >
+      {/* Nana's private way to her calendar (public/calendar/): an invisible square in the top-left corner of the home page */}
+      <a
+        href="calendar/"
+        aria-label="calendar"
+        tabIndex={-1}
+        style={{ position: 'absolute', left: 0, top: 0, width: '32px', height: 'calc(32px + env(safe-area-inset-top))', zIndex: 60, opacity: 0, cursor: 'inherit' }}
+      />
       {/* intro (public/narrator/narrator.js): house, hint and doors stay hidden (but keep loading) while she tells the story */}
       <style>{'.hub-house,.hub-hint{transition:opacity .6s ease!important}[data-ass-intro="1"] .hub-house,[data-ass-intro="1"] .hub-hint{opacity:0!important;pointer-events:none!important}'}</style>
       <div
