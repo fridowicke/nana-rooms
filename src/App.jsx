@@ -4477,7 +4477,7 @@ function DiaryTumblrFeed({ plainPageStyle }) {
     </div>
   )
 }
-const ARCHIVE_TAGS_VERSION = '7'
+const ARCHIVE_TAGS_VERSION = '8'
 function ArchiveMapFolder({ isMobileLayout }) {
   const [tags, setTags] = useState(null)
   useEffect(() => {

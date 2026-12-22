@@ -36,7 +36,11 @@
   ],
   "caption": "rocking horse, curtains, wooden floor, radiator, red wall, wooden door, rope mane, blue rockers, red body, brown saddle, beige curtains, baseboards",
   "factual": true,
-  "cat": "tidy"
+  "cat": "tidy",
+  "girl": 34,
+  "name": "girl #34",
+  "country": "Italy",
+  "age": 31
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/1000024302.jpg": {
   "color": "beige",
@@ -51,7 +55,11 @@
   ],
   "caption": "wall, ceiling, baseboard, artwork, framed pictures, sketch, poster, small framed image, outlet, floor",
   "factual": true,
-  "cat": "tidy"
+  "cat": "tidy",
+  "girl": 34,
+  "name": "girl #34",
+  "country": "Italy",
+  "age": 31
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/1000024305.jpg": {
   "color": "red",
@@ -68,7 +76,11 @@
   ],
   "caption": "red bed, orange bed, pink bed, black bag, dark clothing, wall, floor, pillow, blanket, outlet, baseboard",
   "factual": true,
-  "cat": "tidy"
+  "cat": "tidy",
+  "girl": 34,
+  "name": "girl #34",
+  "country": "Italy",
+  "age": 31
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/1000119937.jpg": {
   "color": "pink",
@@ -411,7 +423,11 @@
   "caption": "clothes, shelving unit, bed, cardboard box, bags, door, window, shoes, blanket, floor, wall, hangers",
   "date": "2026-04-09",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 44,
+  "name": "girl #44",
+  "country": "France",
+  "age": 31
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_0563.jpeg": {
   "color": "multicolor",
@@ -428,7 +444,11 @@
   "caption": "unmade bed, pink pillow, black clothes, brown clothing, beige bedding, wooden floor, white wall, electrical outlet, water bottle, white object",
   "date": "2026-04-09",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 44,
+  "name": "girl #44",
+  "country": "France",
+  "age": 31
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_0565.jpeg": {
   "color": "multicolor",
@@ -447,7 +467,11 @@
   "caption": "person, bed, clothes, mirror, wall, shelf, bottles, lamp, floor, drawer, fabric, pillow",
   "date": "2026-04-09",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 44,
+  "name": "girl #44",
+  "country": "France",
+  "age": 31
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_0569.png": {
   "color": "white",
@@ -461,7 +485,11 @@
   "caption": "phone screen, status bar, back arrow, text \"temps d'écran\", username \"iloveurdogstoo2\", bar chart, statistics, menu options, icons, toggles, text labels, settings interface",
   "date": "2026-04-09",
   "factual": true,
-  "cat": "screenshot"
+  "cat": "screenshot",
+  "girl": 44,
+  "name": "girl #44",
+  "country": "France",
+  "age": 31
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_0621.jpeg": {
   "color": "yellow",
@@ -576,7 +604,11 @@
   "caption": "lamp, desk, mirror, water bottles, makeup items, papers, storage containers, electrical outlet, wall, floor, cushion, light fixture",
   "date": "2026-04-08",
   "factual": true,
-  "cat": "toys"
+  "cat": "toys",
+  "girl": 38,
+  "name": "girl #38",
+  "country": "USA",
+  "age": 28
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_0978.jpeg": {
   "color": "multicolor",
@@ -595,7 +627,11 @@
   "caption": "clothes rack, hanging clothes, shoes, folded clothes, shelving unit, bags, cactus poster, wall, hangers, blue jeans, red fabric, cream-colored garments",
   "date": "2026-04-08",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 38,
+  "name": "girl #38",
+  "country": "USA",
+  "age": 28
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_0980.jpeg": {
   "color": "beige",
@@ -615,7 +651,11 @@
   "caption": "butterfly chair, laptop, wooden chair, clothes, basket, books, water bottle, notebook, shoes, socks, power cord, carpet",
   "date": "2026-04-08",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 38,
+  "name": "girl #38",
+  "country": "USA",
+  "age": 28
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_1145.png": {
   "color": "multicolor",
@@ -686,75 +726,6 @@
   "age": 30,
   "girl": 57,
   "name": "Rose"
- },
- "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_1618.JPG": {
-  "color": "beige",
-  "objects": [
-   "plush toys",
-   "posters",
-   "bed unmade",
-   "cables",
-   "food or drinks",
-   "figurines"
-  ],
-  "vibe": [
-   "cozy",
-   "messy",
-   "girly"
-  ],
-  "caption": "bed, teddy bear, stuffed animal, pillow, curtains, window, shelf, posters, notebook, mouse, headphones, wooden board",
-  "date": "2024-08-08",
-  "factual": true,
-  "cat": "toys",
-  "country": "India",
-  "girl": 31,
-  "name": "Tvesha"
- },
- "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_1619.JPG": {
-  "color": "beige",
-  "objects": [
-   "posters",
-   "screens",
-   "art supplies",
-   "figurines",
-   "clothes on floor",
-   "food or drinks"
-  ],
-  "vibe": [
-   "maximalist",
-   "messy",
-   "dreamy"
-  ],
-  "caption": "monitor, banana, desk, chair, photograph, mug, palette, figurines, books, fabric, keyboard, wall",
-  "date": "2024-08-08",
-  "factual": true,
-  "cat": "cluttered",
-  "country": "India",
-  "girl": 31,
-  "name": "Tvesha"
- },
- "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_1621.JPG": {
-  "color": "beige",
-  "objects": [
-   "instruments",
-   "books",
-   "cables",
-   "clothes on floor",
-   "food or drinks",
-   "art supplies"
-  ],
-  "vibe": [
-   "messy",
-   "chaotic",
-   "cozy"
-  ],
-  "caption": "guitar, desk, cds, books, computer tower, wooden post, food on cloth, speaker, cables, shelf with items, black bag, monitor",
-  "date": "2024-08-08",
-  "factual": true,
-  "cat": "cluttered",
-  "country": "India",
-  "girl": 31,
-  "name": "Tvesha"
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_2609.png": {
   "color": "black",
@@ -1698,7 +1669,11 @@
   "caption": "unmade bed, clothes pile, desk, cardboard boxes, plastic bags, trash bin, potted plant, shoes, books, storage containers, cups, blanket",
   "date": "2026-04-12",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 48,
+  "name": "girl #48",
+  "country": "USA",
+  "age": 18
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_5690.jpeg": {
   "color": "pink",
@@ -1718,7 +1693,11 @@
   "caption": "desk, shelves, plush toys, anime figures, photographs, cosmetics, paintbrushes, papers, chair, wall, energy drink, headphones",
   "date": "2026-04-12",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 48,
+  "name": "girl #48",
+  "country": "USA",
+  "age": 18
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_5699.jpeg": {
   "color": "multicolor",
@@ -1738,7 +1717,11 @@
   "caption": "wooden floor, cardboard boxes, artwork, fabrics, paintbrushes, tape rolls, tools, papers, containers, cushion, wall, doorframe",
   "date": "2026-04-12",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 48,
+  "name": "girl #48",
+  "country": "USA",
+  "age": 18
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_5741.jpeg": {
   "color": "multicolor",
@@ -2157,7 +2140,11 @@
   "caption": "unmade bed, clothes on floor, clothing rack, shoes, bedside table, phone, magazines, wall organizer, hangers, dresser items, carpet, white pillow",
   "date": "2026-04-08",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 40,
+  "name": "girl #40",
+  "country": "USA",
+  "age": 22
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_6408.jpeg": {
   "color": "multicolor",
@@ -2177,7 +2164,11 @@
   "caption": "clothes on floor, bed, dresser, mirror, guitar, desk lamp, box, wall, door frame, shoes, cosmetics, blanket",
   "date": "2026-04-08",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 40,
+  "name": "girl #40",
+  "country": "USA",
+  "age": 22
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_6411.jpeg": {
   "color": "multicolor",
@@ -2197,7 +2188,11 @@
   "caption": "bed, clothes, pink bedding, burgundy rug, closet, hangers, suitcase, wall shelves, floor items, headboard, bedroom furniture, shoes",
   "date": "2026-04-08",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 40,
+  "name": "girl #40",
+  "country": "USA",
+  "age": 22
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_6412.jpeg": {
   "color": "pink",
@@ -2217,7 +2212,11 @@
   "caption": "bed, bedding, nightstand, makeup, cosmetics, wallet, papers, magazines, wall, headboard, pillow, clothes",
   "date": "2026-04-08",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 40,
+  "name": "girl #40",
+  "country": "USA",
+  "age": 22
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_6414.jpeg": {
   "color": "multicolor",
@@ -2235,7 +2234,11 @@
   ],
   "caption": "bed, wall, writing, person, tank top, hair, shelf, items on shelf, pillow, blanket, floor, shoes",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 40,
+  "name": "girl #40",
+  "country": "USA",
+  "age": 22
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_6475.jpeg": {
   "color": "multicolor",
@@ -3244,7 +3247,11 @@
   ],
   "caption": "bed, couch, clothes, desk, monitor, chair, wardrobe, lamp, curtains, nightstand, carpet, ceiling light",
   "factual": true,
-  "cat": "cluttered"
+  "cat": "cluttered",
+  "girl": 53,
+  "name": "girl #53",
+  "country": "Romania",
+  "age": 30
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/WhatsApp Image 2026-04-17 at 11.52.40.jpeg": {
   "color": "red",
@@ -3263,7 +3270,11 @@
   ],
   "caption": "red table, white tiles, potted plant, door, window, wooden door frame, chair, radiator, towel rack, shelf, bottles, wooden cutting board",
   "factual": true,
-  "cat": "tidy"
+  "cat": "tidy",
+  "girl": 53,
+  "name": "girl #53",
+  "country": "Romania",
+  "age": 30
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/WhatsApp Image 2026-04-17 at 11.52.41 (1).jpeg": {
   "color": "brown",
@@ -3281,7 +3292,11 @@
   ],
   "caption": "bed, wallpaper, bookshelf, ceiling lights, floor, nightstand, books, couch, clothes, table, wardrobe, plant",
   "factual": true,
-  "cat": "tidy"
+  "cat": "tidy",
+  "girl": 53,
+  "name": "girl #53",
+  "country": "Romania",
+  "age": 30
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/f4dc1e15-c97c-43f1-81c0-6a5bd1f1f63f.jpeg": {
   "color": "multicolor",
@@ -5660,7 +5675,11 @@
   "caption": "screen time settings, bar chart, daily average data, downtime option, app limits option, always allowed option, screen distance option, status bar, back button, navigation icons",
   "date": "2026-04-08",
   "factual": true,
-  "cat": "screenshot"
+  "cat": "screenshot",
+  "girl": 38,
+  "name": "girl #38",
+  "country": "USA",
+  "age": 28
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_1210.png": {
   "color": "black",
@@ -5774,7 +5793,11 @@
   ],
   "caption": "screen showing screen time statistics, chart, text labels, bars in blue orange and cyan, grid lines in green, days of week labels, app categories, time durations, numbers and percentages, dark background",
   "factual": true,
-  "cat": "screenshot"
+  "cat": "screenshot",
+  "girl": 48,
+  "name": "girl #48",
+  "country": "USA",
+  "age": 18
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_5702.png": {
   "color": "black",
@@ -5852,7 +5875,11 @@
   ],
   "caption": "screen time settings, daily average graph, app limits option, downtime toggle, always allowed section, screen distance option, communication limits option, bar chart, time period labels, notification icons, settings header",
   "factual": true,
-  "cat": "screenshot"
+  "cat": "screenshot",
+  "girl": 40,
+  "name": "girl #40",
+  "country": "USA",
+  "age": 22
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/IMG_6463.jpeg": {
   "color": "black",
@@ -5954,21 +5981,6 @@
   "girl": 55,
   "name": "Tony"
  },
- "girl is a spectrum_ open archive of 3D messes (Page 1)/Screenshot 2026-04-07 162407.png": {
-  "color": "black",
-  "objects": [
-   "screen time screenshot"
-  ],
-  "vibe": [
-   "screenshot"
-  ],
-  "caption": "screen, text, numbers, times, labels",
-  "factual": true,
-  "cat": "screenshot",
-  "country": "India",
-  "girl": 31,
-  "name": "Tvesha"
- },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/Screenshot_20260407-185405.png": {
   "color": "black",
   "objects": [
@@ -5979,7 +5991,11 @@
   ],
   "caption": "phone screen, app activity details, screen time button, bar chart, instagram app, chrome app, picsart app, text labels, navigation arrows, status icons, time display, app icons",
   "factual": true,
-  "cat": "screenshot"
+  "cat": "screenshot",
+  "girl": 34,
+  "name": "girl #34",
+  "country": "Italy",
+  "age": 31
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/WhatsApp Image 2026-04-17 at 11.46.34.jpeg": {
   "color": "black",
@@ -5991,7 +6007,11 @@
   ],
   "caption": "screen time settings, bar chart, daily average counter, app limit options, downtime toggle, always allowed section, communication limits option, status bar, back arrow, settings menu items",
   "factual": true,
-  "cat": "screenshot"
+  "cat": "screenshot",
+  "girl": 53,
+  "name": "girl #53",
+  "country": "Romania",
+  "age": 30
  },
  "girl is a spectrum_ open archive of 3D messes (Page 1)/inbound1995545544891683472.jpg": {
   "color": "black",
