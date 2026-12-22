@@ -77,6 +77,17 @@ function buildLinks(nodes, k = 3) {
   return links
 }
 
+function Preload({ srcs }) {
+  useEffect(() => {
+    const list = srcs.filter(Boolean)
+    let i = 0
+    const next = () => { if (i < list.length) { const im = new Image(); im.onload = im.onerror = next; im.src = list[i++] } }
+    const t = setTimeout(() => { next(); next(); next() }, 800)
+    return () => { clearTimeout(t); i = list.length }
+  }, [srcs.join('|')])
+  return null
+}
+
 export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
   const graphRef = useRef(null)
   const [selected, setSelected] = useState(null)
@@ -94,7 +105,7 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
       const objects = Array.isArray(t.objects) ? t.objects : []
       if (t.girl == null || objects.includes(SCREENSHOT_TAG) || t.cat === 'screenshot') return
       if (!byGirl.has(t.girl)) byGirl.set(t.girl, [])
-      byGirl.get(t.girl).push({ src: img.src, thumbSrc: img.thumbSrc, caption: t.caption ?? '', date: t.date ?? null, cat: t.cat, objects, t })
+      byGirl.get(t.girl).push({ src: img.src, thumbSrc: img.thumbSrc, popupSrc: img.popupSrc, caption: t.caption ?? '', date: t.date ?? null, cat: t.cat, objects, t })
     })
     return [...byGirl.values()].map((photos, index) => {
       const t = photos[0].t
@@ -262,16 +273,42 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
           </div>
         )}
 
-        {/* hover tooltip: small, near cursor-free corner so it never covers neighbours */}
-        {hov && !sel && !isMobileLayout && (
+        {/* hover on a room: her photo opens big right away in the white space beside the dot (computer only) */}
+        {hov && !sel && !isMobileLayout && !hov.isShot && (() => {
+          const at = graphRef.current?.screenOf(hov.index)
+          if (!at) return null
+          const w = Math.round(Math.min(340, Math.max(220, at.W * 0.3)))
+          const h = Math.round(w * 1.25)
+          const gap = Math.max(NODE_R * at.scale, 9) + 12
+          // try the spots around the dot and take the one, inside the view, that covers the fewest other dots
+          const dots = nodes.map((n) => graphRef.current.screenOf(n.index))
+          const fit = (l, t) => [Math.min(Math.max(8, l), at.W - w - 8), Math.min(Math.max(8, t), Math.max(8, at.H - h - 30))]
+          const spots = [
+            [at.x + gap, at.y - h / 2], [at.x - gap - w, at.y - h / 2], [at.x - w / 2, at.y - gap - h], [at.x - w / 2, at.y + gap],
+            [at.x + gap, at.y - h - gap / 2], [at.x - gap - w, at.y - h - gap / 2], [at.x + gap, at.y + gap / 2], [at.x - gap - w, at.y + gap / 2],
+          ].map(([l, t]) => fit(l, t))
+          const cost = ([l, t]) => {
+            if (at.x > l - 4 && at.x < l + w + 4 && at.y > t - 4 && at.y < t + h + 30) return 1e6 // never over her own dot
+            if (l + w > at.W - 140 && t < 56) return 1e5 // keep the zoom buttons free
+            return dots.reduce((c, d) => c + (d && d.x > l && d.x < l + w && d.y > t && d.y < t + h + 24 ? 1 : 0), 0)
+          }
+          const [left, top] = spots.reduce((best, p) => (cost(p) < cost(best) ? p : best))
+          const photo = hov.photos[0]
+          return (
+            <div style={{ position: 'absolute', left: `${left}px`, top: `${top}px`, width: `${w}px`, boxSizing: 'border-box', background: '#fff', border: '1px solid #111', padding: '5px', zIndex: 8, pointerEvents: 'none', boxShadow: '0 10px 30px rgba(0,0,0,0.15)' }}>
+              <img src={photo.popupSrc ?? photo.src} alt="" style={{ width: '100%', maxHeight: `${h}px`, objectFit: 'contain', background: '#f4f4f4', display: 'block' }} />
+              <div style={{ fontSize: '11px', fontWeight: 300, marginTop: '5px', lineHeight: 1.3 }}>{hov.name}{hov.who && ` · ${hov.who}`} · {hov.photos.length} photos · click to open</div>
+            </div>
+          )
+        })()}
+        {hov && !sel && !isMobileLayout && hov.isShot && (
           <div style={{ position: 'absolute', left: '12px', bottom: '12px', width: '200px', background: '#fff', border: '1px solid #111', padding: '6px', zIndex: 8, pointerEvents: 'none' }}>
-            {hov.isShot
-              ? <div style={{ fontSize: '22px', fontWeight: 300 }}>{hours(hov.minutes)} <span style={{ fontSize: '11px' }}>a day</span></div>
-              : <img src={hov.src} alt="" style={{ width: '100%', height: '150px', objectFit: 'cover', display: 'block' }} />}
-            <div style={{ fontSize: '11px', fontWeight: 300, marginTop: '5px', lineHeight: 1.3 }}>{hov.isShot ? `${hov.name}’s screen time` : hov.name}{hov.who && ` · ${hov.who}`}</div>
-            <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>click to open</div>
+            <div style={{ fontSize: '22px', fontWeight: 300 }}>{hours(hov.minutes)} <span style={{ fontSize: '11px' }}>a day</span></div>
+            <div style={{ fontSize: '11px', fontWeight: 300, marginTop: '5px', lineHeight: 1.3 }}>{hov.name}’s screen time{hov.who && ` · ${hov.who}`}</div>
           </div>
         )}
+        {/* load the hover photos in the background so they open at once */}
+        {!isMobileLayout && <Preload srcs={nodes.flatMap((n) => (n.isShot ? [] : [n.photos[0].popupSrc]))} />}
 
         {/* pinned detail card, docked bottom-right like patchy studies */}
         {sel && sel.isShot && (

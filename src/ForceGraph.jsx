@@ -13,7 +13,8 @@ import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } fr
 //   scatter      (n, i) starting position before the layout runs
 //   physics      { repulsion, cutoff, centering, linkLength(l), linkStrength(l) }
 //   padding      (W, H) -> { l, r, t, b } screen space to keep free when fitting
-// The ref exposes fit(), zoomBy(k), focus(index, minScale) and reset().
+// The ref exposes fit(), zoomBy(k), focus(index, minScale), reset() and screenOf(index) -> { x, y, scale } in the
+// diagram's own pixels (where its children are positioned).
 const SETTLE_TICKS = 320 // done before the first frame; what is left is a soft second or two of settling
 
 const ForceGraph = forwardRef(function ForceGraph({
@@ -122,6 +123,11 @@ const ForceGraph = forwardRef(function ForceGraph({
       glide({ scale, x: S.W / 2 - n.x * scale, y: S.H / 2 - n.y * scale })
     },
     reset: () => { settle(); glide(fitTarget(true)) },
+    screenOf: (index) => {
+      const n = nodes[index]
+      if (!n) return null
+      return { x: S.view.x + n.x * S.view.scale, y: S.view.y + n.y * S.view.scale, scale: S.view.scale, W: S.W, H: S.H }
+    },
   }
   useImperativeHandle(ref, () => api)
 

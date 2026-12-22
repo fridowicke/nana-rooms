@@ -146,6 +146,8 @@ const EXHIBITION_IMAGE_MODULES = import.meta.glob('../target/exhibitions/**/*.{j
 const EXHIBITION_VIDEO_MODULES = import.meta.glob('../target/exhibitions/**/*.{mov,mp4,webm,MOV,MP4,WEBM}', { eager: true, query: '?url', import: 'default' })
 const OPEN_ARCHIVE_IMAGE_MODULES = import.meta.glob('../target/open collective archive/**/*.{jpeg,jpg,png,webp,gif,JPEG,JPG,PNG,WEBP,GIF}', { eager: true, query: '?url', import: 'default' })
 const OPEN_ARCHIVE_THUMB_MODULES = import.meta.glob('../target/open collective archive thumbnails/**/*.jpg', { eager: true, query: '?url', import: 'default' })
+// mid-size copies (560 px) for the room photos that pop up over the archive diagram
+const OPEN_ARCHIVE_POPUP_MODULES = import.meta.glob('../target/open collective archive popups/**/*.jpg', { eager: true, query: '?url', import: 'default' })
 const EXHIBITIONS = [
   {
     id: 'women-by-women',
@@ -280,6 +282,10 @@ const OPEN_ARCHIVE_THUMBS_BY_KEY = new Map(
   Object.entries(OPEN_ARCHIVE_THUMB_MODULES).map(([path, src]) => [getOpenArchiveAssetKey(path), src])
 )
 
+const OPEN_ARCHIVE_POPUPS_BY_KEY = new Map(
+  Object.entries(OPEN_ARCHIVE_POPUP_MODULES).map(([path, src]) => [getOpenArchiveAssetKey(path), src])
+)
+
 const OPEN_ARCHIVE_IMAGES = Object.entries(OPEN_ARCHIVE_IMAGE_MODULES)
   .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
   .map(([path, src], index) => {
@@ -292,6 +298,7 @@ const OPEN_ARCHIVE_IMAGES = Object.entries(OPEN_ARCHIVE_IMAGE_MODULES)
     return {
       src,
       thumbSrc: OPEN_ARCHIVE_THUMBS_BY_KEY.get(assetKey) ?? src,
+      popupSrc: OPEN_ARCHIVE_POPUPS_BY_KEY.get(assetKey),
       alt: stem.replace(/[_-]/g, ' '),
       filename,
       page,
