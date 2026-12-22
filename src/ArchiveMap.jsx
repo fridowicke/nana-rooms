@@ -9,7 +9,10 @@ const COLOR_HEX = {
   screenshot: '#39ff14',
 }
 const CAT_LABEL = { pink: 'pink / girly', toys: 'toys & makeup', cluttered: 'super cluttered', tidy: 'not so messy', screenshot: 'screen time' }
-const COLOR_ORDER = Object.keys(COLOR_HEX).filter((c) => c !== 'screenshot')
+const COLOR_ORDER = Object.keys(COLOR_HEX)
+const hours = (min) => `${Math.floor(min / 60)}h ${String(min % 60).padStart(2, '0')}m`
+// a screen-time dot grows with her daily screen time (3 h ≈ small, 13 h ≈ bigger than a room)
+const shotR = (n) => 5 + (n.minutes / 60) * 1.25
 const SCREENSHOT_TAG = 'screen time screenshot'
 const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif'
 const NODE_R = 16
@@ -20,7 +23,7 @@ const scatter = (n, i) => {
   n.vx = 0; n.vy = 0
 }
 const drawNode = (ctx, n, st) => {
-  const rr = Math.max(NODE_R, 9 / st.scale)
+  const rr = Math.max(NODE_R, 9 / st.scale) * (n.isShot ? shotR(n) / NODE_R : 1)
   ctx.globalAlpha = st.dim ? 0.15 : 1
   ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, Math.PI * 2)
   ctx.fillStyle = st.grey ? '#e6e6e6' : COLOR_HEX[n.color]; ctx.fill()
@@ -29,6 +32,11 @@ const drawNode = (ctx, n, st) => {
     ctx.lineWidth = (st.selected ? 3.5 : 2) / st.scale
     ctx.strokeStyle = '#111'
     ctx.beginPath(); ctx.arc(n.x, n.y, rr + 1, 0, Math.PI * 2); ctx.stroke()
+  }
+  if (n.isShot && !st.grey) {
+    ctx.font = `300 ${11 / Math.max(st.scale, 0.6)}px ${FONT}`
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#111'
+    ctx.fillText(hours(n.minutes), n.x + rr + 3 / st.scale, n.y)
   }
   ctx.globalAlpha = 1
 }
@@ -41,7 +49,7 @@ const hitNode = (n, w, sp, view) => {
 }
 const extent = () => ({ w: NODE_R, h: NODE_R })
 const padding = () => ({ l: 56, r: 56, t: 56, b: 56 })
-const PHYSICS = { repulsion: 14000, cutoff: 360000, centering: 0.0005, linkLength: () => 120, linkStrength: (l) => 0.0018 * Math.min(2, l.weight) }
+const PHYSICS = { repulsion: 14000, cutoff: 360000, centering: 0.0005, linkLength: (l) => (l.screen ? 55 : 120), linkStrength: (l) => (l.screen ? 0.006 : 0.0018 * Math.min(2, l.weight)) }
 
 function buildLinks(nodes, k = 3) {
   const links = []
@@ -79,7 +87,7 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
   const [panelOpen, setPanelOpen] = useState(!isMobileLayout)
 
   // one node per girl, holding all the photos of her room (screen-time screenshots are not shown)
-  const nodes = useMemo(() => {
+  const rooms = useMemo(() => {
     const byGirl = new Map()
     images.forEach((img) => {
       const t = tags?.[`${img.page}/${img.filename}`] ?? {}
@@ -95,7 +103,7 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
       photos.forEach((p) => { if (COLOR_HEX[p.cat]) cats.set(p.cat, (cats.get(p.cat) ?? 0) + 1) })
       const color = [...cats.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'cluttered'
       return {
-        index, photos, src: photos[0].src, thumbSrc: photos[0].thumbSrc, name: t.name,
+        index, photos, src: photos[0].src, thumbSrc: photos[0].thumbSrc, name: t.name, girl: t.girl,
         color, isShot: false, caption: photos.map((p) => p.caption).join(', '),
         who: [t.country, t.age].filter(Boolean).join(', '),
         tags: objects, tagSet: new Set(objects),
@@ -103,10 +111,33 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
       }
     })
   }, [images, tags])
+  // plus one green dot per girl for her screen time (only the hours, never the screenshot), tied to her room
+  const shots = useMemo(() => {
+    const girlIndex = new Map(rooms.map((n) => [n.girl, n.index]))
+    const seen = new Set()
+    const list = []
+    images.forEach((img) => {
+      const t = tags?.[`${img.page}/${img.filename}`] ?? {}
+      if (t.minutes == null || !girlIndex.has(t.girl) || seen.has(t.girl)) return
+      seen.add(t.girl)
+      const room = rooms[girlIndex.get(t.girl)]
+      list.push({
+        index: rooms.length + list.length, isShot: true, color: 'screenshot', minutes: t.minutes, room: room.index,
+        name: room.name, who: room.who, caption: '', tags: [], tagSet: new Set(),
+        x: 0, y: 0, vx: 0, vy: 0, fixed: false,
+      })
+      room.shot = rooms.length + list.length - 1
+    })
+    return list
+  }, [rooms, images, tags])
+  const nodes = useMemo(() => [...rooms, ...shots], [rooms, shots])
   const [photoAt, setPhotoAt] = useState(0)
   useEffect(() => setPhotoAt(0), [selected])
 
-  const links = useMemo(() => buildLinks(nodes), [nodes])
+  const links = useMemo(() => [
+    ...buildLinks(rooms),
+    ...shots.map((s) => ({ a: s.room, b: s.index, weight: 2, screen: true })),
+  ], [rooms, shots])
   const neighbors = useMemo(() => {
     const m = new Map()
     links.forEach((l) => {
@@ -196,8 +227,8 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
           {isMobileLayout && <button type="button" onClick={() => setPanelOpen((p) => !p)} style={{ border: 'none', background: 'none', fontSize: '14px', cursor: 'pointer' }}>{panelOpen ? '−' : '+'}</button>}
         </div>
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="search tags…" style={{ width: '100%', boxSizing: 'border-box', border: '1px solid #ddd', padding: '5px 8px', fontFamily: FONT, fontSize: '12px', fontWeight: 300, marginBottom: '10px', outline: 'none' }} />
-        <div style={{ color: '#666', marginBottom: '4px' }}>{visibleList.length} / {nodes.length} rooms · {links.filter((l) => visibleList.includes(l.a) && visibleList.includes(l.b)).length} links</div>
-        <div style={{ color: '#666', marginBottom: '10px' }}>a line joins two rooms that have many of the same objects in them</div>
+        <div style={{ color: '#666', marginBottom: '4px' }}>{visibleList.filter((i) => !nodes[i].isShot).length} / {rooms.length} rooms · {visibleList.filter((i) => nodes[i].isShot).length} screen times · {links.filter((l) => visibleList.includes(l.a) && visibleList.includes(l.b)).length} links</div>
+        <div style={{ color: '#666', marginBottom: '10px' }}>a line joins two rooms that have many of the same objects in them; each room has its green screen-time dot, bigger = more hours a day on the phone</div>
         <div style={{ display: 'flex', gap: '4px', marginBottom: '12px', flexWrap: 'wrap' }}>
           {navBtn('← prev', () => goRelative(-1), visibleList.length === 0)}
           {navBtn('next →', () => goRelative(1), visibleList.length === 0)}
@@ -234,14 +265,31 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
         {/* hover tooltip: small, near cursor-free corner so it never covers neighbours */}
         {hov && !sel && !isMobileLayout && (
           <div style={{ position: 'absolute', left: '12px', bottom: '12px', width: '200px', background: '#fff', border: '1px solid #111', padding: '6px', zIndex: 8, pointerEvents: 'none' }}>
-            <img src={hov.src} alt="" style={{ width: '100%', height: '150px', objectFit: 'cover', display: 'block' }} />
-            <div style={{ fontSize: '11px', fontWeight: 300, marginTop: '5px', lineHeight: 1.3 }}>{hov.name}{hov.who && ` · ${hov.who}`}</div>
+            {hov.isShot
+              ? <div style={{ fontSize: '22px', fontWeight: 300 }}>{hours(hov.minutes)} <span style={{ fontSize: '11px' }}>a day</span></div>
+              : <img src={hov.src} alt="" style={{ width: '100%', height: '150px', objectFit: 'cover', display: 'block' }} />}
+            <div style={{ fontSize: '11px', fontWeight: 300, marginTop: '5px', lineHeight: 1.3 }}>{hov.isShot ? `${hov.name}’s screen time` : hov.name}{hov.who && ` · ${hov.who}`}</div>
             <div style={{ fontSize: '10px', color: '#666', marginTop: '2px' }}>click to open</div>
           </div>
         )}
 
         {/* pinned detail card, docked bottom-right like patchy studies */}
-        {sel && (
+        {sel && sel.isShot && (
+          <section style={{ position: 'absolute', right: isMobileLayout ? '9px' : '12px', bottom: isMobileLayout ? '9px' : '12px', width: cardW, boxSizing: 'border-box', background: 'rgba(255,255,255,0.98)', border: '1px solid rgba(0,0,0,0.18)', borderRadius: '14px', padding: '14px', zIndex: 9, boxShadow: '0 12px 40px rgba(0,0,0,0.15)' }}>
+            <button type="button" onClick={() => setSelected(null)} aria-label="close" style={{ position: 'absolute', right: '10px', top: '8px', border: 0, background: 'none', fontSize: '20px', cursor: 'pointer', lineHeight: 1 }}>×</button>
+            <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>
+              <span style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '50%', background: COLOR_HEX.screenshot, marginRight: '6px', verticalAlign: '-1px' }} />
+              {sel.name}{sel.who && ` · ${sel.who}`} · screen time
+            </div>
+            <div style={{ fontSize: '32px', fontWeight: 300, lineHeight: 1.1 }}>{hours(sel.minutes)}</div>
+            <div style={{ fontSize: '12px', fontWeight: 300, color: '#666', marginBottom: '12px' }}>a day on her phone</div>
+            <button type="button" onClick={() => focusNode(sel.room)} style={{ display: 'flex', alignItems: 'center', gap: '8px', border: '1px solid #eee', background: 'none', padding: '4px', cursor: 'pointer', borderRadius: '6px', fontFamily: FONT, fontSize: '12px', fontWeight: 300 }}>
+              <img src={nodes[sel.room].thumbSrc} alt="" style={{ width: '52px', height: '52px', objectFit: 'cover', display: 'block', borderRadius: '4px' }} />
+              her room →
+            </button>
+          </section>
+        )}
+        {sel && !sel.isShot && (
           <section style={{ position: 'absolute', right: isMobileLayout ? '9px' : '12px', bottom: isMobileLayout ? '9px' : '12px', width: cardW, maxHeight: isMobileLayout ? '46%' : '62%', overflowY: 'auto', boxSizing: 'border-box', background: 'rgba(255,255,255,0.98)', border: '1px solid rgba(0,0,0,0.18)', borderRadius: '14px', padding: '14px', zIndex: 9, boxShadow: '0 12px 40px rgba(0,0,0,0.15)' }}>
             <button type="button" onClick={() => setSelected(null)} aria-label="close" style={{ position: 'absolute', right: '10px', top: '8px', border: 0, background: 'none', fontSize: '20px', cursor: 'pointer', lineHeight: 1 }}>×</button>
             <div style={{ fontSize: '10px', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: '8px' }}>
@@ -259,6 +307,12 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
             )}
             </div>
             <p style={{ margin: '0 0 10px', fontSize: '12px', fontWeight: 300, lineHeight: 1.4 }}>{sel.photos[photoAt].caption || sel.tags.join(', ')}</p>
+            {sel.shot != null && (
+              <button type="button" onClick={() => focusNode(sel.shot)} style={{ display: 'block', border: 0, background: 'none', padding: 0, margin: '0 0 10px', cursor: 'pointer', fontFamily: FONT, fontSize: '12px', fontWeight: 300, textAlign: 'left' }}>
+                <span style={{ display: 'inline-block', width: '9px', height: '9px', borderRadius: '50%', background: COLOR_HEX.screenshot, marginRight: '6px', verticalAlign: '-1px' }} />
+                screen time {hours(nodes[sel.shot].minutes)} a day
+              </button>
+            )}
             <div style={{ marginBottom: '10px' }}>
               {chip(CAT_LABEL[sel.color], activeColors.size === 1 && activeColors.has(sel.color), () => toggleColor(sel.color), COLOR_HEX[sel.color])}
               {sel.tags.map((t) => chip(t, activeTags.has(t), () => toggleTag(t)))}
@@ -267,7 +321,8 @@ export default function ArchiveMap({ images, tags, isMobileLayout = false }) {
               <div style={{ borderTop: '1px solid rgba(0,0,0,0.16)', paddingTop: '9px', fontSize: '11px' }}>
                 <div style={{ marginBottom: '6px' }}>rooms with the most objects in common</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
-                  {[...neighbors.get(sel.index)].map((ni) => (
+                  {[...neighbors.get(sel.index)].filter((ni) => !nodes[ni].isShot).map((ni) => (
+
                     <button key={ni} type="button" onClick={() => focusNode(ni)} title={`${nodes[ni].name} · both have:
  ${sharedTags(sel.index, ni).join(', ') || 'similar mood'}`} style={{ border: '1px solid #eee', background: 'none', padding: 0, cursor: 'pointer', lineHeight: 0, borderRadius: '4px', overflow: 'hidden' }}>
                       <img src={nodes[ni].thumbSrc} alt="" style={{ width: '52px', height: '52px', objectFit: 'cover', display: 'block' }} />
