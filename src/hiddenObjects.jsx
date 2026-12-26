@@ -228,7 +228,7 @@ function removeHighlight(highlight) {
 // Finds the scan mesh once it is loaded and hands renderer, camera and mesh to the game logic,
 // which does everything else imperatively (picking, highlights, pointer handling).
 export function HiddenObjectScene({ engineRef, onEngineReady, roomNumber, activeRoomRef }) {
-  const { gl, camera, scene } = useThree()
+  const { gl, camera, scene, invalidate } = useThree()
   const ownedEngine = useRef(null)
 
   useFrame(() => {
@@ -238,7 +238,7 @@ export function HiddenObjectScene({ engineRef, onEngineReady, roomNumber, active
     const mesh = findScanMesh(scene)
     if (!mesh) return
     engineRef.current?.picker?.dispose()
-    ownedEngine.current = { gl, camera, mesh, picker: null, canvas: gl.domElement, roomNumber }
+    ownedEngine.current = { gl, camera, mesh, picker: null, canvas: gl.domElement, roomNumber, invalidate }
     engineRef.current = ownedEngine.current
     onEngineReady?.()
   })
@@ -261,6 +261,69 @@ function ensurePicker(engine) {
 }
 
 // ─── reactions ───────────────────────────────────────────────────────────────
+
+// A picture laid over the clicked object inside the 3D scene (reaction.overlay, e.g. the pink clock over the
+// real clock): a flat sprite that always faces the camera, centred on the object's triangles and a little bigger
+// than them, so it stays on the object when the room is turned or zoomed. It fades out after overlaySeconds.
+const overlayTextures = new Map()
+function overlayTexture(src) {
+  if (!overlayTextures.has(src)) {
+    const waiting = []
+    const texture = new THREE.TextureLoader().load(src, () => waiting.splice(0).forEach((f) => f()))
+    texture.colorSpace = THREE.SRGBColorSpace
+    texture.userData.whenLoaded = (f) => waiting.push(f)
+    overlayTextures.set(src, texture)
+  }
+  return overlayTextures.get(src)
+}
+function createOverlay(engine, faces, src, seconds = 3) {
+  if (!engine?.mesh || !faces?.length || !src) return null
+  const { mesh } = engine
+  const g = mesh.geometry, pos = g.attributes.position
+  const box = new THREE.Box3(), v = new THREE.Vector3()
+  const step = Math.max(1, Math.floor(faces.length / 2000))
+  for (let i = 0; i < faces.length; i += step) {
+    for (let c = 0; c < 3; c++) box.expandByPoint(mesh.localToWorld(v.fromBufferAttribute(pos, triangleVertexIndex(g, faces[i], c))))
+  }
+  const size = box.getSize(new THREE.Vector3())
+  const extent = [size.x, size.y, size.z].sort((a, b) => b - a)
+  const texture = overlayTexture(src)
+  const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })
+  const sprite = new THREE.Sprite(material)
+  sprite.renderOrder = 999
+  sprite.position.copy(box.getCenter(new THREE.Vector3()))
+  const fit = () => { // cover the object: the picture's narrow side is 1.15 × the object's largest face side
+    const image = texture.image
+    const aspect = image?.width && image?.height ? image.width / image.height : 1
+    const side = extent[0] * 1.15
+    if (aspect < 1) sprite.scale.set(side, side / aspect, 1); else sprite.scale.set(side * aspect, side, 1)
+  }
+  fit()
+  if (!texture.image?.width) texture.userData.whenLoaded?.(() => { fit(); engine.invalidate?.() })
+  let root = mesh
+  while (root.parent) root = root.parent
+  root.add(sprite)
+  engine.invalidate?.()
+  let raf = 0
+  const remove = () => {
+    cancelAnimationFrame(raf)
+    window.clearTimeout(timer)
+    sprite.parent?.remove(sprite)
+    material.dispose()
+    engine.invalidate?.()
+  }
+  const timer = window.setTimeout(() => {
+    const t0 = performance.now()
+    const fade = (now) => {
+      const k = Math.min(1, (now - t0) / 300)
+      material.opacity = 1 - k
+      engine.invalidate?.()
+      if (k < 1) raf = requestAnimationFrame(fade); else remove()
+    }
+    raf = requestAnimationFrame(fade)
+  }, seconds * 1000)
+  return { object: sprite, dispose: remove }
+}
 
 function toEmbedUrl(url) {
   if (!url) return null
@@ -727,11 +790,14 @@ export function HiddenObjectGame({ roomNumber, children, isMobileLayout }) {
   const roomAudio = useMemo(() => createRoomAudio(), [])
   const reactionAudioRef = useRef(null)
   const reactionEffectsRef = useRef(null)
+  const overlayRef = useRef(null)
   const closeReaction = useCallback(() => {
     reactionAudioRef.current?.pause()
     reactionAudioRef.current = null
     removeHighlight(reactionEffectsRef.current)
     reactionEffectsRef.current = null
+    removeHighlight(overlayRef.current)
+    overlayRef.current = null
     setPopup(null)
   }, [])
   useEffect(() => {
@@ -751,6 +817,7 @@ export function HiddenObjectGame({ roomNumber, children, isMobileLayout }) {
   const hotspotsSignature = JSON.stringify(room.hotspots)
   useEffect(() => {
     roomAudio.preload(room.hotspots)
+    room.hotspots.forEach((h) => { if (h.reaction?.overlay) overlayTexture(h.reaction.overlay) })
     return () => roomAudio.dispose()
   }, [roomAudio, roomNumber, hotspotsSignature]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -884,6 +951,11 @@ export function HiddenObjectGame({ roomNumber, children, isMobileLayout }) {
     // browsers permit the game tab, while shopping links stay in a room window.
     if (reaction?.type === 'link' && reaction.openInNewTab && reaction.value) {
       window.open(reaction.value, '_blank', 'noopener,noreferrer')
+    }
+    if (reaction?.overlay) {
+      // the picture goes after overlaySeconds; the sound plays on to its end (closeReaction above restarts it)
+      const faces = runtimeRef.current.hotspotFaces.get(hotspot.id)
+      overlayRef.current = createOverlay(engineRef.current, faces, reaction.overlay, reaction.overlaySeconds ?? 3)
     }
     if (reaction?.surfaceGifs?.length) {
       const engine = engineRef.current
