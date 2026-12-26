@@ -64,7 +64,10 @@ async function loadPublishedRoom(roomNumber) {
   return normalizeRoom(await fetchPublishedRoom(roomNumber, { refresh: true }))
 }
 
+// A local draft (from editing) only counts while editing with ?edit=1; otherwise this browser shows the published
+// room like every visitor does, so an old draft can never hide newer published reactions.
 function loadDraftRoom(roomNumber) {
+  if (!isEditorEnabled()) return null
   try {
     const raw = localStorage.getItem(draftKey(roomNumber))
     return raw ? normalizeRoom(JSON.parse(raw)) : null
@@ -280,11 +283,23 @@ function createOverlay(engine, faces, src, seconds = 3) {
   if (!engine?.mesh || !faces?.length || !src) return null
   const { mesh } = engine
   const g = mesh.geometry, pos = g.attributes.position
-  const box = new THREE.Box3(), v = new THREE.Vector3()
+  // centre and size from the middle 90% of the points, so a few stray triangles picked with the object
+  // (wall around it, an edge behind it) cannot move or blow up the picture
+  const xs = [], ys = [], zs = [], v = new THREE.Vector3()
   const step = Math.max(1, Math.floor(faces.length / 2000))
   for (let i = 0; i < faces.length; i += step) {
-    for (let c = 0; c < 3; c++) box.expandByPoint(mesh.localToWorld(v.fromBufferAttribute(pos, triangleVertexIndex(g, faces[i], c))))
+    for (let c = 0; c < 3; c++) {
+      mesh.localToWorld(v.fromBufferAttribute(pos, triangleVertexIndex(g, faces[i], c)))
+      xs.push(v.x); ys.push(v.y); zs.push(v.z)
+    }
   }
+  const range = (list) => {
+    list.sort((a, b) => a - b)
+    const at = (q) => list[Math.min(list.length - 1, Math.floor(q * list.length))]
+    return [at(0.05), at(0.95)]
+  }
+  const [x0, x1] = range(xs), [y0, y1] = range(ys), [z0, z1] = range(zs)
+  const box = new THREE.Box3(new THREE.Vector3(x0, y0, z0), new THREE.Vector3(x1, y1, z1))
   const size = box.getSize(new THREE.Vector3())
   const extent = [size.x, size.y, size.z].sort((a, b) => b - a)
   const texture = overlayTexture(src)
