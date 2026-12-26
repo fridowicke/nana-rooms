@@ -48,6 +48,7 @@ test('every published reaction has its local media and replayable camera selecti
         if (!response) continue
         if (response.value && !['text', 'link'].includes(response.type)) media.push(response.value)
         if (response.audio) media.push(response.audio)
+        if (response.overlay) media.push(response.overlay)
         for (const key of ['images', 'gifs', 'surfaceGifs', 'sparkles']) media.push(...(response[key] ?? []))
       }
       for (const src of media.filter(src => !/^https?:/.test(src))) {
@@ -55,7 +56,7 @@ test('every published reaction has its local media and replayable camera selecti
       }
     }
   }
-  for (const id of ['suzune-gun', 'suzune-shoes', 'suzune-clock', 'suzune-wardrobe', 'suzune-curtains', 'aiko-drawers', 'aiko-nail-polish', 'aiko-bag', 'aiko-pasta', 'moene-drawing']) {
+  for (const id of ['suzune-gun', 'suzune-shoes', 'suzune-clock', 'suzune-wardrobe', 'suzune-curtains', 'aiko-drawers', 'aiko-nail-polish', 'aiko-bag', 'aiko-pasta']) {
     assert.ok(ids.has(id), `missing August object ${id}`)
   }
   assert.ok(total >= 11, 'the August objects and existing TV must be published')

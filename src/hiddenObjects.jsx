@@ -56,6 +56,8 @@ function normalizeRoom(raw) {
         strokes: h.strokes,
         reaction: h.reaction && h.reaction.type ? h.reaction : null,
         hover: h.hover && h.hover.type ? h.hover : null,
+        // unlisted: clickable with its reaction, but not in the "find these objects" list or the count
+        ...(h.unlisted ? { unlisted: true } : {}),
       })),
   }
 }
@@ -1094,7 +1096,8 @@ export function HiddenObjectGame({ roomNumber, children, isMobileLayout }) {
   }, [editMode, timeUp, room.hotspots, handleFound, engineVersion])
 
   const gameMode = room.hotspots.length > 0 && !editMode
-  const allFound = room.hotspots.length > 0 && room.hotspots.every((s) => found.includes(s.id))
+  const listed = room.hotspots.filter((s) => !s.unlisted)
+  const allFound = listed.length > 0 && listed.every((s) => found.includes(s.id))
 
   // Optional per-room countdown; runs only while the game is on screen and unfinished.
   useEffect(() => {
@@ -1111,7 +1114,7 @@ export function HiddenObjectGame({ roomNumber, children, isMobileLayout }) {
 
   const handleHint = () => {
     if (hintUsed) return
-    const unfound = room.hotspots.filter((s) => !found.includes(s.id))
+    const unfound = listed.filter((s) => !found.includes(s.id))
     if (unfound.length === 0) return
     setHintId(unfound[Math.floor(Math.random() * unfound.length)].id)
     setHintUsed(true)
@@ -1152,6 +1155,7 @@ export function HiddenObjectGame({ roomNumber, children, isMobileLayout }) {
       strokes: draft.strokes,
       reaction: draft.reaction?.type && draft.reaction?.value ? draft.reaction : null,
       hover: draft.hover?.type && draft.hover?.value ? draft.hover : null,
+      ...(draft.id && room.hotspots.find((s) => s.id === draft.id)?.unlisted ? { unlisted: true } : {}),
     }
     const hotspots = draft.id ? room.hotspots.map((s) => (s.id === draft.id ? hotspot : s)) : [...room.hotspots, hotspot]
     persistRoom({ ...room, hotspots })
@@ -1216,7 +1220,7 @@ export function HiddenObjectGame({ roomNumber, children, isMobileLayout }) {
 
       {gameMode && (
         <HiddenObjectPanel
-          hotspots={room.hotspots}
+          hotspots={listed}
           found={found}
           onHint={handleHint}
           hintUsed={hintUsed}
