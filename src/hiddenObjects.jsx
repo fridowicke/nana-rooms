@@ -6,7 +6,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { ScanPicker, cameraStateFrom, triangleVertexIndex } from './scanPicker.js'
+import { ScanPicker, cameraStateFrom, triangleVertexIndex, findScanMesh } from './scanPicker.js'
 import { createHoverPicker } from './hoverPicking.js'
 import { reactionImages, reactionAudio, hasReactionWindow } from './roomReactions.js'
 import { createRoomAudio } from './roomAudio.js'
@@ -105,20 +105,6 @@ function isEditorEnabled() {
 }
 
 // ─── GPU face picking ────────────────────────────────────────────────────────
-
-function findScanMesh(root) {
-  let best = null
-  let bestCount = 0
-  root.traverse((object) => {
-    if (!object.isMesh || !object.geometry || object.userData.isHotspotHighlight) return
-    const count = object.geometry.index ? object.geometry.index.count : object.geometry.attributes.position?.count ?? 0
-    if (count > bestCount) {
-      bestCount = count
-      best = object
-    }
-  })
-  return bestCount >= 3000 ? best : null
-}
 
 // A translucent copy of the selected triangles, rendered as a child of the scan mesh so it
 // follows the scan's transform. Position data is shared with the scan; only the index is new.
@@ -891,16 +877,17 @@ export function HiddenObjectGame({ roomNumber, children, isMobileLayout }) {
     return () => window.removeEventListener('keydown', handler)
   }, [editorEnabled])
 
-  // Replay every hotspot's lassos against the loaded scan and build the triangle → hotspot map.
+  // Keep the same ordered map (last overlapping hotspot wins), including unlisted objects.
   useEffect(() => {
     const engine = engineRef.current
     if (!engine?.mesh || engine.roomNumber !== roomNumber) return
     const picker = ensurePicker(engine)
+    const saved = !editorEnabled && picker.readMemberships(room.hotspots, peekPublishedRoom(roomNumber)?.memberships)
     const faceToHotspot = new Int32Array(picker.triangles).fill(-1)
     const hotspotFaces = new Map()
     const counts = new Map()
     room.hotspots.forEach((hotspot, index) => {
-      const faces = picker.facesForHotspot(hotspot)
+      const faces = saved ? Uint32Array.from(saved[index]) : picker.facesForHotspot(hotspot)
       hotspotFaces.set(hotspot.id, faces)
       counts.set(hotspot.id, faces.length)
       for (const face of faces) faceToHotspot[face] = index

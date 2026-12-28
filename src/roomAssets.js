@@ -3,20 +3,11 @@ import { useLoader } from '@react-three/fiber'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { createModelPreloader, preloadCount } from './modelPreloading.js'
 import { fetchPublishedRoom } from './publishedRooms.js'
+import { ROOM_FILES, getHomeAssetUrl, getRoomAssetUrl } from './modelPaths.js'
 
-export const ROOM_FILES = [
-  'YUNA WEB.glb', 'SUZUNE WEB.glb', 'AIKO WEB.glb', 'MOENE WEB.glb', 'PARDIS WEB.glb',
-  'KAORI WEB.glb', 'REI WEB.glb', 'YURIA WEB.glb', 'MOMOCO WEB.glb', 'KUMO&MUKI WEB.glb', 'MIMI WEB.glb',
-]
-export const HOME_ASSET_URL = 'assets/home.glb?v=3'
-export function getHomeAssetUrl(isMobile = false) {
-  return isMobile ? 'assets/home-mobile.glb?v=2k-3' : HOME_ASSET_URL
-}
-export function getRoomAssetUrl(index, isMobile = false) {
-  const file = ROOM_FILES[index]
-  // The version avoids reusing an old 8K response from the browser's HTTP cache.
-  return file ? (isMobile ? `rooms/mobile/${file}?v=2k-1` : `rooms/${file}?v=4k-1`) : null
-}
+export { ROOM_FILES, getHomeAssetUrl, getRoomAssetUrl }
+export const HOME_ASSET_URL = getHomeAssetUrl()
+
 function environment() {
   return { connection: globalThis.navigator?.connection, deviceMemory: globalThis.navigator?.deviceMemory,
     isMobile: globalThis.matchMedia?.('(pointer: coarse)')?.matches ?? false }
@@ -43,6 +34,15 @@ export function releaseModelGpu(model, closeImages = false) {
 }
 const hasIdleCallback = typeof globalThis.requestIdleCallback === 'function'
 export const canPrepareRooms = () => globalThis.document?.visibilityState !== 'hidden' && globalThis.navigator?.onLine !== false && preloadCount(environment()) > 0
+
+// Fetch the decoder only on 3D routes, in parallel with the first scan.
+async function loadDecoder() {
+  const { MeshoptDecoder } = await import('meshoptimizer/meshopt_decoder.module.js')
+  if (!MeshoptDecoder.supported) return null
+  await MeshoptDecoder.ready
+  return MeshoptDecoder
+}
+
 export const modelPreloader = createModelPreloader({
   canPrefetch: canPrepareRooms,
   requestIdle: (fn) => hasIdleCallback ? globalThis.requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 100),
@@ -53,12 +53,24 @@ export const modelPreloader = createModelPreloader({
     const roomIndex = ROOM_FILES.findIndex((_, index) => getRoomAssetUrl(index) === url || getRoomAssetUrl(index, true) === url)
     if (roomIndex >= 0) fetchPublishedRoom(roomIndex + 1)
     const absoluteUrl = new URL(url, document.baseURI)
-    const response = await fetch(absoluteUrl, { signal, priority: getPriority(), credentials: 'same-origin' })
+    const options = { signal, priority: getPriority(), credentials: 'same-origin' }
+    const compressed = absoluteUrl.pathname.endsWith('.meshopt.glb')
+    let [response, decoder] = await Promise.all([
+      fetch(absoluteUrl, options),
+      compressed ? loadDecoder().catch(() => null) : null,
+    ])
+    // The originals remain available if WebAssembly is blocked, or if an older
+    // tab asks for an encoded file no longer generated for a replacement scan.
+    if (compressed && (!decoder || response.status === 404)) {
+      signal.throwIfAborted()
+      await response.body?.cancel()
+      absoluteUrl.pathname = absoluteUrl.pathname.replace(/\.meshopt\.glb$/, '.glb')
+      response = await fetch(absoluteUrl, options)
+    }
     if (!response.ok) throw new Error(`Model download failed: ${response.status} ${url}`)
     const bytes = await response.arrayBuffer()
     signal.throwIfAborted()
-    // All current scans are self-contained GLBs, without Draco/Meshopt extensions.
-    return new GLTFLoader().parseAsync(bytes, new URL('.', absoluteUrl).href)
+    return new GLTFLoader().setMeshoptDecoder(decoder).parseAsync(bytes, new URL('.', absoluteUrl).href)
   },
 })
 

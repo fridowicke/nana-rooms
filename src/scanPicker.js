@@ -1,6 +1,23 @@
 import * as THREE from 'three'
 
 const PICK_WIDTH = 2000
+export const ROOM_DOUBLE_SIDED = false
+// Bump on changes to visibility, selection thresholds or stroke replay.
+const PICK_VERSION = 1
+
+export function findScanMesh(root) {
+  let best = null
+  let bestCount = 0
+  root.traverse((object) => {
+    if (!object.isMesh || !object.geometry || object.userData.isHotspotHighlight) return
+    const count = object.geometry.index ? object.geometry.index.count : object.geometry.attributes.position?.count ?? 0
+    if (count > bestCount) {
+      bestCount = count
+      best = object
+    }
+  })
+  return bestCount >= 3000 ? best : null
+}
 
 const PICK_VERTEX_SHADER = `
   attribute float faceId;
@@ -22,6 +39,16 @@ const PICK_FRAGMENT_SHADER = `
     gl_FragColor = vec4(r / 255.0, g / 255.0, b / 255.0, 1.0);
   }
 `
+
+// Two independent 32-bit checksums for synchronous cache invalidation.
+function fingerprint(values) {
+  let a = 0x811c9dc5, b = 0x9e3779b9
+  for (let i = 0; i < values.length; i++) {
+    a = Math.imul(a ^ values[i], 0x01000193)
+    b = Math.imul((b << 13 | b >>> 19) ^ values[i], 0x5bd1e995)
+  }
+  return (a >>> 0).toString(16) + '-' + (b >>> 0).toString(16)
+}
 
 function triangleCount(geometry) {
   return Math.floor((geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3)
@@ -234,6 +261,32 @@ export class ScanPicker {
       this.hoverRead = null
       if (this.disposed) this.hoverTarget.dispose()
     }
+  }
+
+  // The expanded position stream includes triangle order, independent of how the
+  // GLB is packed. Hash its actual float bits once, after decoding the scan.
+  membershipKey(hotspots, faces) {
+    if (!this.positionKey) {
+      const bits = new Uint32Array(this.pickMesh.geometry.attributes.position.array.buffer)
+      this.positionKey = fingerprint(bits)
+    }
+    this.mesh.updateWorldMatrix(true, false)
+    const material = Array.isArray(this.mesh.material) ? this.mesh.material[0] : this.mesh.material
+    const input = JSON.stringify([PICK_VERSION, THREE.REVISION, PICK_WIDTH, this.positionKey,
+      this.mesh.matrixWorld.elements, material.side, hotspots.map(h => [String(h.id), h.strokes]), faces])
+    return fingerprint(new TextEncoder().encode(input))
+  }
+
+  readMemberships(hotspots, memberships) {
+    if (!Array.isArray(memberships) || !hotspots.length) return null
+    for (const entry of memberships) {
+      const faces = entry?.faces
+      if (!Array.isArray(faces) || faces.length !== hotspots.length) continue
+      if (!faces.every(list => Array.isArray(list) && list.every((id, i) =>
+        Number.isInteger(id) && id >= 0 && id < this.triangles && (!i || id > list[i - 1])))) continue
+      if (this.membershipKey(hotspots, faces) === entry.key) return faces
+    }
+    return null
   }
 
   // Replays a hotspot's lasso strokes and returns its triangle ids (memoized per hotspot).

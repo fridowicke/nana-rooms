@@ -1,15 +1,48 @@
 # Room assets and preloading
 
-The desktop room GLBs use 4096 × 4096 JPEG textures at quality 90. Together they
-are 95.1 MB, down from 204.9 MB. Phone variants in `rooms/mobile/` use 2048 × 2048
-textures. Geometry, UVs, triangle indices and hotspot files are unchanged.
-Desktop keeps the original 8K house texture; `assets/home-mobile.glb` uses a 2K
-texture. The house transfer drops from 13.21 MiB to 4.96 MiB and its estimated
-RGBA texture memory including mipmaps drops from 341 MiB to 21 MiB.
+## Publishing scans and objects
 
-`src/roomAssets.js` shares parsed models between background preparation and
-`useLoader`. Desktop room URLs include `?v=4k-1`; phone house and room variants
-include `?v=2k-1`. Bump the corresponding version when these assets are replaced.
+Replace the original GLBs in `public/assets/`, `public/rooms/` and
+`public/rooms/mobile/` as before. Keep the desktop and phone variants in
+their respective paths. `npm run build` creates additional `.meshopt.glb`
+files only in the output directory. Content hashes version both forms
+automatically. Older tabs and browsers without WebAssembly can still use
+the originals. Unsupported layouts fall back to the source file.
+
+`scripts/encode-models.js` encodes vertex data with ATTRIBUTES and the
+index sequence with INDICES. It decodes and checks every buffer view before
+publishing, including the unmodified embedded images. No vertex reordering,
+quantization or texture resizing is involved. `node --test tests/*.test.js`
+also checks the results through the Three.js loader.
+
+Use the same `?edit=1#room-N` editor and publish its exported JSON at
+`public/hotspots/room-N.json`. The build adds ordered triangle lists only
+to the output copy. It reuses verified data in `scripts/hotspot-memberships.json`
+when both source models, ordered ids and strokes, picker code and Three.js
+revision still match. For changed inputs the build runs the regular picker
+in headless Chromium or Chrome. Its local page only sees the picker,
+Three.js modules and source models. No browser is required for unchanged
+inputs. If a browser or WebGL is unavailable, the viewer replays the
+strokes. To explicitly regenerate the checked-in selections, run
+`npm run build -- --mode bake-hotspots` with Chrome or Playwright Chromium
+installed. Normal publishing needs no extra command.
+
+The viewer checks the expanded positions in draw order, world transform,
+material side, picker version and width, Three.js revision, strokes, ids
+and triangle lists. It rejects stale, malformed or out-of-range data.
+Bump `PICK_VERSION` when changing the selection algorithm. The editor
+always uses live replay. Click and hover picking still use the current
+camera and the existing GPU buffers. Overlap order is unchanged.
+
+## Loading
+
+The built page starts one low-priority fetch preload on the house routes
+once the narrator model has loaded and only if React has yet to mount.
+It uses the same touch query, width threshold,
+URL and credentials as the viewer. Room and About links skip it.
+`src/roomAssets.js` shares parsed models between background preparation
+and `useLoader`. The small Meshopt decoder loads with the first encoded
+model request.
 
 `src/modelPreloading.js` waits until the current scene is ready, then downloads
 one predicted room at a time during browser idle time. Door hover (180 ms dwell),

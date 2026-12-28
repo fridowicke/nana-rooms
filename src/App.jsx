@@ -3,12 +3,14 @@ import { createPortal } from 'react-dom'
 import { Canvas, useFrame, useThree, useLoader } from '@react-three/fiber'
 import { OrbitControls, Stage, Html, KeyboardControls, useKeyboardControls } from '@react-three/drei'
 import * as THREE from 'three'
+import { ROOM_DOUBLE_SIDED } from './scanPicker.js'
 import { HiddenObjectGame, HiddenObjectScene } from './hiddenObjects.jsx'
 import ArchiveMap from './ArchiveMap.jsx'
 import ResearchMap from './ResearchMap.jsx'
 import { AboutLayoutCanvas, useAboutLayout, isAboutEditMode } from './aboutLayout.jsx'
 import { ExhibitionLayoutMain, useExhibitionLayouts } from './exhibitionLayout.jsx'
 import { ROOM_FILES, getHomeAssetUrl, getRoomAssetUrl, roomPreloadPlan, modelPreloader, RoomAssetLoader, canPrepareRooms, releaseModelGpu } from './roomAssets.js'
+import { TOUCH_QUERY, TOUCH_MOBILE_VIEWPORT_WIDTH } from './mobileLayout.js'
 import { createGpuRoomCache } from './gpuRoomCache.js'
 import { perspectiveFitDistance } from './cameraFit.js'
 
@@ -569,7 +571,7 @@ const DEFAULT_ROOM_RENDER_SETTINGS = {
   textureColorSpace: 'srgb',
   transparent: true,
   depthWrite: true,
-  doubleSided: false,
+  doubleSided: ROOM_DOUBLE_SIDED,
   flatShading: false,
   wireframe: false,
 }
@@ -728,8 +730,6 @@ const DEFAULT_RESPONSIVE_STATE = {
   isTouch: false,
   prefersReducedMotion: false,
 }
-const MOBILE_VIEWPORT_WIDTH = 700
-const TOUCH_MOBILE_VIEWPORT_WIDTH = 900
 function addMediaQueryListener(query, listener) {
   if (typeof query.addEventListener === 'function') {
     query.addEventListener('change', listener)
@@ -745,7 +745,7 @@ function readResponsiveState() {
     return DEFAULT_RESPONSIVE_STATE
   }
 
-  const coarsePointerQuery = window.matchMedia('(hover: none), (pointer: coarse)')
+  const coarsePointerQuery = window.matchMedia(TOUCH_QUERY)
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
 
   return {
@@ -774,8 +774,7 @@ function shouldUseMobileLayout({ viewportWidth, isTouch }) {
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('mobilePreview') === '1') return true
   // A mouse or trackpad means a computer: always the desktop layout, which scales itself down when browser zoom
   // shrinks the window. (Chrome also shrinks window.screen when zoomed, so the screen size can't decide this.)
-  if (!isTouch) return false
-  return viewportWidth <= MOBILE_VIEWPORT_WIDTH || (isTouch && viewportWidth < TOUCH_MOBILE_VIEWPORT_WIDTH)
+  return isTouch && viewportWidth < TOUCH_MOBILE_VIEWPORT_WIDTH
 }
 
 function readRoomRenderVariantFromUrl() {
@@ -844,7 +843,7 @@ function useResponsiveShell() {
   useEffect(() => {
     if (typeof window === 'undefined') return undefined
 
-    const coarsePointerQuery = window.matchMedia('(hover: none), (pointer: coarse)')
+    const coarsePointerQuery = window.matchMedia(TOUCH_QUERY)
     const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
     const updateResponsiveState = () => {
       setResponsiveState({
@@ -3068,6 +3067,13 @@ function TinyPlayer({ onTitleBarMouseDown, width = 290, isMobileLayout = false }
 
 function DiaryDeck({ left, top, width, availableHeight, inline = false, compact = false, onOpenDiary, measureRef, isMobileLayout = false }) {
   const [currentIndex, setCurrentIndex] = useState(0)
+  const [lastShown, setLastShown] = useState(0)
+  const [settled, setSettled] = useState(() => new Set())
+  const [intent, setIntent] = useState(null)
+  // Keep the last front card visible if the network is slower than the 5.2s timer.
+  const selected = DIARY_PHOTOS[currentIndex]
+  const shownIndex = settled.has(selected) ? currentIndex : lastShown
+  useLayoutEffect(() => setLastShown(shownIndex), [shownIndex])
   const photoCount = DIARY_PHOTOS.length
   const autoplayTimerRef = useRef(null)
   const deckHeight = isMobileLayout ? availableHeight : compact ? availableHeight : inline ? Math.max(280, Math.min(availableHeight ?? 360, 360)) : Math.max(90, Math.min(availableHeight, 220))
@@ -3090,14 +3096,15 @@ function DiaryDeck({ left, top, width, availableHeight, inline = false, compact 
   }, [photoCount])
 
   useEffect(() => {
-    scheduleAutoplay()
+    // Don't skip a pending card or cancel its request on very slow links.
+    if (shownIndex === currentIndex) scheduleAutoplay()
 
     return () => {
       if (autoplayTimerRef.current) {
         window.clearTimeout(autoplayTimerRef.current)
       }
     }
-  }, [currentIndex, scheduleAutoplay])
+  }, [currentIndex, shownIndex, scheduleAutoplay])
 
   const showPrev = useCallback(() => {
     setCurrentIndex((prev) => (prev - 1 + photoCount) % photoCount)
@@ -3111,13 +3118,23 @@ function DiaryDeck({ left, top, width, availableHeight, inline = false, compact 
 
   if (!photoCount) return null
 
-  const activePhoto = DIARY_PHOTOS[currentIndex]
-  const visibleCards = [-2, -1, 0, 1, 2]
-    .map((offset) => {
-      const photo = DIARY_PHOTOS[(currentIndex + offset + photoCount) % photoCount]
-      return { photo, offset }
-    })
-    .sort((a, b) => Math.abs(b.offset) - Math.abs(a.offset))
+  // All five cards are in the viewport, so loading="lazy" still starts all five originals.
+  // Load one at a time, starting with the front and its autoplay successor. A user
+  // reaching for an arrow or a card edge can start that neighbour immediately.
+  const photoAt = (offset) => DIARY_PHOTOS[(shownIndex + offset + photoCount * 2) % photoCount]
+  const visibleCards = [-2, 2, -1, 1, 0].map((offset) => ({ photo: photoAt(offset), offset }))
+  const pending = [photoAt(0), selected, photoAt(1), photoAt(-1), photoAt(2), photoAt(-2)].find((photo) => !settled.has(photo))
+  const finish = (photo) => setSettled((previous) => previous.has(photo) ? previous : new Set(previous).add(photo))
+  const loadProps = (photo) => ({
+    fetchpriority: photo === selected || photo === intent || photo === photoAt(0) ? 'high' : 'low',
+    src: photo.src,
+    onLoad: () => finish(photo),
+    onError: () => finish(photo),
+  })
+  const prepare = (direction) => {
+    const request = () => setIntent(photoAt(direction))
+    return { onPointerEnter: request, onFocus: request, onPointerDown: request }
+  }
 
   return (
     <div
@@ -3160,6 +3177,8 @@ function DiaryDeck({ left, top, width, availableHeight, inline = false, compact 
           pointerEvents: 'auto',
         }}
       >
+        {/* Fast repeated clicks can take the selection beyond the edges of the fan. */}
+        {pending && !visibleCards.some(({ photo }) => photo === pending) && <img hidden alt="" {...loadProps(pending)} />}
         {visibleCards.map(({ photo, offset }) => {
           const isActive = offset === 0
           const translateX = offset * (cardWidth * 0.105)
@@ -3169,8 +3188,9 @@ function DiaryDeck({ left, top, width, availableHeight, inline = false, compact 
 
           return (
             <button
-              key={`${photo.src}-${offset}`}
+              key={photoCount >= 5 ? photo.alt : offset}
               type="button"
+              {...(isActive ? {} : prepare(Math.sign(offset)))}
               onClick={offset < 0 ? showPrev : offset > 0 ? showNext : onOpenDiary}
               aria-label={offset < 0 ? 'Show previous diary photo' : offset > 0 ? 'Show next diary photo' : 'Open diary'}
               style={{
@@ -3191,10 +3211,9 @@ function DiaryDeck({ left, top, width, availableHeight, inline = false, compact 
                 cursor: 'pointer',
               }}
             >
-              <img
-                src={photo.src}
+              {(settled.has(photo) || photo === pending || photo === intent) && <img
+                {...loadProps(photo)}
                 alt={photo.alt}
-                loading="lazy"
                 decoding="async"
                 draggable="false"
                 style={{
@@ -3208,7 +3227,7 @@ function DiaryDeck({ left, top, width, availableHeight, inline = false, compact 
                     : '0 9px 18px rgba(0,0,0,0.09)',
                   userSelect: 'none',
                 }}
-              />
+              />}
             </button>
           )
         })}
@@ -3227,6 +3246,7 @@ function DiaryDeck({ left, top, width, availableHeight, inline = false, compact 
         >
           <button
             type="button"
+            {...prepare(-1)}
             onClick={showPrev}
             aria-label="Show previous diary photo"
             style={{
@@ -3268,6 +3288,7 @@ function DiaryDeck({ left, top, width, availableHeight, inline = false, compact 
 
           <button
             type="button"
+            {...prepare(1)}
             onClick={showNext}
             aria-label="Show next diary photo"
             style={{

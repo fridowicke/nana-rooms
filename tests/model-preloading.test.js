@@ -117,10 +117,10 @@ test('connection/memory policy keeps foreground loading available and limits spe
   assert.equal(preloadCount({}), 2)
 })
 
-test('phone visits use smaller assets and do not schedule speculative room decoding', () => {
-  assert.equal(getHomeAssetUrl(true), 'assets/home-mobile.glb?v=2k-1')
+test('phone visits use the mobile assets and do not schedule speculative room decoding', () => {
+  assert.equal(getHomeAssetUrl(true), 'assets/home-mobile.glb')
   assert.equal(getHomeAssetUrl(false), 'assets/home.glb')
-  assert.equal(getRoomAssetUrl(2, true), 'rooms/mobile/AIKO WEB.glb?v=2k-1')
+  assert.equal(getRoomAssetUrl(2, true), 'rooms/mobile/AIKO WEB.glb')
   assert.deepEqual(roomPreloadPlan(null, true), [])
   assert.deepEqual(roomPreloadPlan(2, true), [])
 })
@@ -164,9 +164,9 @@ test('a late model cannot evict either side of an in-progress scene transition',
   assert.deepEqual(h.disposed, ['old model'])
 })
 
-test('all room paths use the optimized cache version and the last room wraps to the first', () => {
+test('all room paths resolve and the last room wraps to the first', () => {
   assert.equal(ROOM_FILES.length, 11)
-  assert.equal(getRoomAssetUrl(2), 'rooms/AIKO WEB.glb?v=4k-1')
+  assert.equal(getRoomAssetUrl(2), 'rooms/AIKO WEB.glb')
   assert.equal(getRoomAssetUrl(-1), null)
   assert.equal(getRoomAssetUrl(11), null)
   assert.equal(roomPreloadPlan(10, false)[0], getRoomAssetUrl(0))
